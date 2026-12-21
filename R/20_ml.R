@@ -14,6 +14,8 @@
 #' @param pars Named numeric vector with prior parameters. Values also found
 #' in \emph{hyper} are overwritten with their hierarchical counterparts.
 #' @param Y Numeric \eqn{N * M} matrix.
+#' @param Y_init Numeric matrix. The data including the first \emph{lags}
+#' rows (the initial conditions), used to construct dummy observations.
 #' @param X Numeric \eqn{N * K} matrix.
 #' @param XX Numeric \eqn{K * K} matrix. Crossproduct of \emph{X}, used to save
 #' matrix calculations when no dummy priors are included.
@@ -47,6 +49,7 @@ bv_ml <- function(
   pars,
   priors,
   Y,
+  Y_init = Y,
   X,
   XX,
   K,
@@ -86,7 +89,7 @@ bv_ml <- function(
   if (length(priors[["dummy"]]) > 0) {
     dmy <- lapply(priors[["dummy"]], function(x) {
       tryCatch(
-        priors[[x]][["fun"]](Y = Y, lags = lags, par = pars[[x]]),
+        priors[[x]][["fun"]](Y = Y_init, lags = lags, par = pars[[x]]),
         error = function(e) {
           message(
             "Issue generating dummy observations for ",

@@ -92,6 +92,16 @@ expect_silent(
 expect_silent(print(priors))
 expect_silent(plot(priors))
 
+# Dummy priors see the initial conditions, i.e. the first `lags` rows of the data
+dummy_rows <- new.env()
+dummy_init <- bv_dummy(fun = function(Y, lags, par) {
+  dummy_rows$Y <- Y[seq_len(lags), , drop = FALSE]
+  return(list(Y = Y[1, ] * par, X = c(1, rep(Y[1, ] * par, lags))))
+})
+run_init <- bvar(data, lags = 3, n_draw = 600, n_burn = 100, verbose = FALSE,
+  priors = bv_priors(hyper = "lambda", init = dummy_init))
+expect_equivalent(dummy_rows$Y, data[1:3, ])
+
 # Psi prior plots skip modes set to "auto" and return the object invisibly
 priors_psi <- bv_priors(mn = bv_mn(psi = bv_psi(mode = c(0.5, 1, 2))))
 priors_psi[["psi"]][["mode"]][2] <- "auto"
