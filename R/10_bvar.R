@@ -189,6 +189,8 @@ bvar <- function(
 
   X <- lag_var(Y, lags = lags)
 
+  # The dummy priors use the first `lags` rows, i.e. the initial conditions
+  Y_init <- Y
   Y <- Y[(lags + 1):nrow(Y), ]
   X <- X[(lags + 1):nrow(X), ]
   X <- cbind(1, X)
@@ -270,6 +272,7 @@ bvar <- function(
     pars = pars_full,
     priors = priors,
     Y = Y,
+    Y_init = Y_init,
     X = X,
     XX = XX,
     K = K,
@@ -392,6 +395,7 @@ bvar <- function(
       pars = pars_full,
       priors = priors,
       Y = Y,
+      Y_init = Y_init,
       X = X,
       XX = XX,
       K = K,
@@ -433,6 +437,7 @@ bvar <- function(
       pars = pars_full,
       priors = priors,
       Y = Y,
+      Y_init = Y_init,
       X = X,
       XX = XX,
       K = K,
